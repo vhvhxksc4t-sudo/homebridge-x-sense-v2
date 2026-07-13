@@ -268,15 +268,16 @@ describe('XsenseApi', () => {
       { device_id: 'd1', station_sn: 's1_a', device_name: 'Smoke 1', status: { battery: 100, online: 1 }, type_id: 1, device_model: 'XS01-M' },
       { device_id: 's1_a', station_sn: 's1_a', device_name: 'Station 1', status: { battery: 100, online: 1 }, type_id: 1, device_model: 'SBS50' },
     ];
+    // iotEndpoint uses an AWS-style hostname so region extraction is exercised
+    const apiEndpoint = 'abc123-ats.iot.eu-west-1.amazonaws.com';
+    const apiRegion = 'eu-west-1';
     const mockCreds = {
-      iotEndpoint: 'test.iot.endpoint', // This will be ignored
+      iotEndpoint: apiEndpoint,
       accessKeyId: 'key',
       secretAccessKey: 'secret',
       sessionToken: 'token',
       expiration: new Date(Date.now() + 3600 * 1000).toISOString(),
     };
-    const hardcodedEndpoint = 'a3p56i1nw0xqwj-ats.iot.us-east-1.amazonaws.com';
-    const hardcodedRegion = 'us-east-1';
 
     beforeEach(async () => {
       // Mock a successful login before these tests
@@ -309,20 +310,21 @@ describe('XsenseApi', () => {
         });
     });
 
-    it('should always connect to the hardcoded MQTT endpoint', async () => {
+    it('should connect to the API-provided MQTT endpoint with extracted region', async () => {
       await api.getDeviceList(); // Populate lastKnownDevices
       await api.connectMqtt();
 
+      // Endpoint and region come from the credential API, not hardcoded values
       expect(mockedAws4Sign).toHaveBeenCalledWith(
         expect.objectContaining({
-          host: hardcodedEndpoint,
-          region: hardcodedRegion,
+          host: apiEndpoint,
+          region: apiRegion,
         }),
         expect.anything(),
       );
 
       expect(mockedMqttConnect).toHaveBeenCalledWith(
-        `wss://${hardcodedEndpoint}/mqtt`,
+        `wss://${apiEndpoint}/mqtt`,
         expect.objectContaining({ wsOptions: { headers: { Authorization: 'signed' } } }),
       );
 
@@ -346,10 +348,12 @@ describe('XsenseApi', () => {
       await api.getDeviceList();
       await api.connectMqtt();
 
-      // Check that setTimeout was called with a reasonable delay
-      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), expect.any(Number));
-      const delay = setTimeoutSpy.mock.calls[0][1];
-      expect(delay).toBeGreaterThan(0);
+      // The MQTT refresh timer is scheduled well in advance of expiry (expiry - 5 min).
+      // Use find() rather than calls[0] since other internal setTimeout calls (e.g. from
+      // promise scheduling) may appear before ours in the captured call list.
+      const refreshTimerCall = setTimeoutSpy.mock.calls.find(([, delay]) => (delay as number) > 1000);
+      expect(refreshTimerCall).toBeDefined();
+      expect(refreshTimerCall![1]).toBeGreaterThan(0);
 
       reconnectSpy.mockRestore();
       setTimeoutSpy.mockRestore();
