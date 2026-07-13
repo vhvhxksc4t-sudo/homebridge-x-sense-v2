@@ -1,6 +1,6 @@
 # Homebridge X-Sense
 
-[![npm](https://img.shields.io/npm/v/homebridge-x-sense-v2.svg)](https://www.npmjs.com/package/homebridge-x-sense-v2)
+[![npm](https://img.shields.io/npm/v/homebridge-x-sense-v2.svg)](https://www.npmjs.com/package/homebridge-x-sense-v2) [![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
 
 > **This package (`homebridge-x-sense-v2`) is a community fork updated for Node.js 18+ with Homebridge 1.x/2.x support.**
 > Original plugin: [`homebridge-x-sense`](https://www.npmjs.com/package/homebridge-x-sense) by cropwell.
