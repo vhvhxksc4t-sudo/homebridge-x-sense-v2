@@ -10,7 +10,7 @@ This is a [Homebridge](https://homebridge.io) plugin for integrating X-Sense smo
 ## Features
 
 *   **Real-time Updates:** Uses a persistent MQTT connection for instant notifications of alarms and status changes.
-*   **Device Support:** Exposes combination Smoke & Carbon Monoxide alarms, smoke-only models, and CO-only models with the correct HomeKit services.
+*   **Device Support:** Exposes combination Smoke & Carbon Monoxide alarms, smoke-only models, and CO-only models with the correct HomeKit services. Covers hub-connected sensors (e.g. XS, XP-MR series) as well as standalone Wi-Fi and direct-connect devices (e.g. XC04-WX, XP0A-iR).
 *   **Rich Notifications:** Provides status for:
     *   Smoke Detected
     *   Carbon Monoxide Detected
@@ -68,10 +68,11 @@ Homebridge will automatically migrate cached accessories to the new plugin name 
 
 *   **"Cognito authentication failed" Error:** This error almost always means your email or password is incorrect. Please double-check your credentials in the plugin configuration.
 *   **Devices Not Appearing:**
-    1.  Check the Homebridge logs for any errors during startup. Look for messages like "Discovered X devices".
+    1.  Check the Homebridge logs for any errors during startup. Look for messages like "Discovered X devices" and "Registering standalone sensor station".
     2.  Ensure the devices are online and connected in the official X-Sense mobile app.
-    3.  Try restarting Homebridge.
-*   **Status Not Updating:** The plugin relies on a real-time MQTT connection. If you see "MQTT client error" or "MQTT client connection closed" in the logs, it may indicate a network issue between your Homebridge server and the X-Sense cloud. The plugin will attempt to reconnect automatically. The periodic polling will also serve as a backup to refresh the state.
+    3.  Try restarting Homebridge. If the device appeared in a previous Homebridge session but is now gone, clearing the accessory cache can help.
+    4.  **Standalone Wi-Fi / direct-connect models** (model numbers ending in `-WX` or `-iR`, e.g. XC04-WX, XP0A-iR): these connect directly to the cloud without a base station. They are supported as of v0.26.2 — if you were on an earlier version, update and restart.
+*   **Status Not Updating:** The plugin relies on a real-time MQTT connection. If you see "MQTT client error" or "MQTT client connection closed" in the logs, it may indicate a network issue between your Homebridge server and the X-Sense cloud. The plugin will attempt to reconnect automatically. The periodic polling will also serve as a backup to refresh the state. If you are outside the US, ensure you are on v0.26.2 or later — earlier versions used a hardcoded US MQTT endpoint that prevented real-time updates for non-US accounts.
 
 ## Acknowledgements
 

@@ -56,8 +56,8 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
       const devices = await this.xsenseApi.getDeviceList();
       this.log.info(`Discovered ${devices.length} devices.`);
 
-      // Filter for actual sensors, not base stations which don't have their own sensors
-      const sensorDevices = devices.filter(d => d.device_id !== d.station_sn);
+      // getDeviceList already excludes hub base stations and deduplicates standalone sensors
+      const sensorDevices = devices;
       const cachedAccessories = [...this.accessories];
 
       this.log.info(`Found ${sensorDevices.length} sensor devices to register.`);

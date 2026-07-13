@@ -1,3 +1,13 @@
+## [0.26.2](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.1...v0.26.2) (2026-05-24)
+
+### Bug Fixes
+
+* **discovery:** standalone Wi-Fi and direct-connect sensors (e.g. XC04-WX, XP0A-iR) now appear in Homebridge. These devices expose themselves as their own station in the X-Sense API with no separate child devices; the previous logic only iterated child device lists and silently skipped them.
+* **mqtt:** replace hardcoded `us-east-1` MQTT endpoint with the region-correct endpoint returned by the X-Sense API. Fixes real-time alarm notifications for accounts in non-US regions (e.g. UK).
+* **capabilities:** add XP0A-iR (COMBI) and ~20 other models from the upstream HA entity map. Several smoke-only models were previously falling through to the COMBI fallback and getting an unnecessary CO sensor.
+
+---
+
 ## [0.25.1](https://github.com/cropwell/homebridge-x-sense/compare/v0.25.0...v0.25.1) (2026-05-21)
 
 

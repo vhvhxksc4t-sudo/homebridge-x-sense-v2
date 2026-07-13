@@ -234,23 +234,51 @@ export class XsenseApi extends EventEmitter {
   public async getDeviceList(): Promise<DeviceInfo[]> {
     this.log.debug('Fetching device list...');
 
+    // SBS10/SBS50 are hub base stations — they show up in the API as stations
+    // but are not sensors to register in HomeKit.
+    const HUB_PREFIXES = ['SBS'];
+
     const houses = await this.apiCall<any[]>('102007', { utctimestamp: '0' });
     const devices: DeviceInfo[] = [];
 
     for (const house of houses) {
       const stationData = await this.apiCall<any>('103007', { houseId: house.houseId, utctimestamp: '0' });
       for (const station of stationData.stations ?? []) {
-        for (const d of station.devices ?? []) {
+        const stationModel: string = (station.deviceModel ?? station.deviceType ?? station.category ?? '') as string;
+        const isHub = HUB_PREFIXES.some(p => stationModel.startsWith(p));
+
+        // Child devices whose ID differs from the station SN (connected via a hub)
+        const childDevices = (station.devices ?? []).filter((d: any) => d.deviceId !== station.stationSn);
+
+        if (childDevices.length > 0) {
+          // Hub with connected sensors — register each child sensor
+          for (const d of childDevices) {
+            devices.push({
+              station_sn: station.stationSn,
+              station_name: station.stationName,
+              device_id: d.deviceId,
+              device_name: d.deviceName,
+              type_id: d.deviceType,
+              device_model: d.deviceModel ?? d.deviceType,
+              mqttServer: house.mqttServer ?? house.mqtt_server,
+              mqttRegion: house.mqttRegion ?? house.mqtt_region,
+              status: d.status ?? {},
+            });
+          }
+        } else if (!isHub) {
+          // Standalone sensor (Wi-Fi / direct-connect, e.g. XC04-WX, XP0A-iR).
+          // The station IS the sensor — no child devices distinct from itself.
+          this.log.debug(`Registering standalone sensor station: ${station.stationName} (${stationModel})`);
           devices.push({
             station_sn: station.stationSn,
             station_name: station.stationName,
-            device_id: d.deviceId,
-            device_name: d.deviceName,
-            type_id: d.deviceType,
-            device_model: d.deviceModel ?? d.deviceType,
+            device_id: station.stationSn,
+            device_name: station.stationName,
+            type_id: 0,
+            device_model: stationModel,
             mqttServer: house.mqttServer ?? house.mqtt_server,
             mqttRegion: house.mqttRegion ?? house.mqtt_region,
-            status: d.status ?? {},
+            status: station.status ?? {},
           });
         }
       }
@@ -295,11 +323,11 @@ export class XsenseApi extends EventEmitter {
 
     try {
       const creds = await this.getIotCredential();
-      const endpoint = 'a3p56i1nw0xqwj-ats.iot.us-east-1.amazonaws.com';
-      const region = 'us-east-1';
-      this.log.debug(`Using hardcoded MQTT endpoint: ${endpoint}`);
-
-      const sanitized = endpoint.replace(/^wss?:\/\//, '').replace(/\/?mqtt$/, '');
+      const rawEndpoint = creds.iotEndpoint ?? 'a3p56i1nw0xqwj-ats.iot.us-east-1.amazonaws.com';
+      const endpoint = rawEndpoint.replace(/^wss?:\/\//, '').replace(/\/?mqtt$/, '');
+      const regionMatch = endpoint.match(/\.iot\.([^.]+)\.amazonaws\.com$/);
+      const region = regionMatch ? regionMatch[1] : 'us-east-1';
+      this.log.debug(`Connecting to MQTT endpoint: ${endpoint} (region: ${region})`);
 
       // Proactively refresh credentials 5 minutes before they expire
       const expiration = new Date(creds.expiration).getTime();
@@ -313,10 +341,10 @@ export class XsenseApi extends EventEmitter {
 
       const uniqueStationSns = [...new Set(this.lastKnownDevices.map(d => d.station_sn))];
 
-      this.log.info(`Connecting to MQTT broker at wss://${sanitized}/mqtt`);
+      this.log.info(`Connecting to MQTT broker at wss://${endpoint}/mqtt`);
 
       const signOpts: any = {
-        host: sanitized,
+        host: endpoint,
         path: '/mqtt',
         service: 'iotdevicegateway',
         region,
@@ -328,7 +356,7 @@ export class XsenseApi extends EventEmitter {
         sessionToken: creds.sessionToken,
       });
 
-      this.mqttClient = mqttConnect(`wss://${sanitized}/mqtt`, {
+      this.mqttClient = mqttConnect(`wss://${endpoint}/mqtt`, {
         protocol: 'wss',
         clientId: `homebridge-xsense_${Math.random().toString(16).substring(2, 10)}`,
         reconnectPeriod: 5000,
