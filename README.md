@@ -5,15 +5,17 @@
 > **This package (`homebridge-x-sense-v2`) is a community fork updated for Node.js 18+ with Homebridge 1.x/2.x support.**
 > Original plugin: [`homebridge-x-sense`](https://www.npmjs.com/package/homebridge-x-sense) by cropwell.
 
-This is a [Homebridge](https://homebridge.io) plugin for integrating X-Sense smoke and carbon monoxide detectors into Apple HomeKit. It uses the same unofficial API as the Home Assistant integration to provide real-time status updates for your devices.
+This is a [Homebridge](https://homebridge.io) plugin for integrating X-Sense smoke, carbon monoxide, and environmental sensors into Apple HomeKit. It uses the same unofficial API as the Home Assistant integration to provide real-time status updates for your devices.
 
 ## Features
 
 *   **Real-time Updates:** Uses a persistent MQTT connection for instant notifications of alarms and status changes.
-*   **Device Support:** Exposes combination Smoke & Carbon Monoxide alarms, smoke-only models, and CO-only models with the correct HomeKit services. Covers hub-connected sensors (e.g. XS, XP-MR series) as well as standalone Wi-Fi and direct-connect devices (e.g. XC04-WX, XP0A-iR).
+*   **Device Support:** Exposes combination Smoke & CO alarms, smoke-only models, CO-only models, and temperature/humidity sensors with the correct HomeKit services. Covers hub-connected sensors (e.g. XS, XP-MR series), standalone Wi-Fi and direct-connect devices (e.g. XC04-WX, XP0A-iR), and environmental sensors (e.g. STH51).
 *   **Rich Notifications:** Provides status for:
     *   Smoke Detected
     *   Carbon Monoxide Detected
+    *   Temperature (°C)
+    *   Relative Humidity (%)
     *   Battery Level
     *   Low Battery Warnings
 *   **Automatic Discovery:** Automatically discovers all sensors linked to your X-Sense account.

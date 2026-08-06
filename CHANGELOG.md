@@ -1,3 +1,12 @@
+## [0.26.3](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.2...v0.26.3) (2026-08-06)
+
+### Features
+
+* **STH51:** add support for X-Sense STH51 temperature and humidity sensor. Appears in HomeKit as a Temperature Sensor and Humidity Sensor with battery level reporting.
+* **shadow routing:** standalone Wi-Fi sensors (e.g. STH51) now receive real-time MQTT shadow updates. Previously, shadow messages for devices without a hub were silently dropped because the routing only handled hub-attached device arrays.
+
+---
+
 ## [0.26.2](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.1...v0.26.2) (2026-05-24)
 
 ### Bug Fixes

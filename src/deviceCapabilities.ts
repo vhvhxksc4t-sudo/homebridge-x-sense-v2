@@ -1,6 +1,8 @@
 export enum DeviceCapability {
   Smoke = 'smoke',
   CarbonMonoxide = 'co',
+  Temperature = 'temperature',
+  Humidity = 'humidity',
 }
 
 const MODEL_CAPABILITIES: Record<string, DeviceCapability[]> = {
@@ -31,6 +33,9 @@ const MODEL_CAPABILITIES: Record<string, DeviceCapability[]> = {
   'XC0M-iR': [DeviceCapability.CarbonMonoxide],
   'XC01-M':  [DeviceCapability.CarbonMonoxide],
   'XC04-WX': [DeviceCapability.CarbonMonoxide],
+
+  // Temperature + humidity sensors
+  'STH51': [DeviceCapability.Temperature, DeviceCapability.Humidity],
 
   // Smoke-only detectors
   'SD11-MR':  [DeviceCapability.Smoke],

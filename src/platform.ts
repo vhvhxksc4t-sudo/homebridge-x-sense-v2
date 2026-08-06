@@ -6,6 +6,7 @@ import { XsenseApi } from './api/XsenseApi';
 import { SmokeAndCOSensorAccessory } from './accessories/SmokeAndCOSensorAccessory';
 import { SmokeSensorAccessory } from './accessories/SmokeSensorAccessory';
 import { CarbonMonoxideSensorAccessory } from './accessories/CarbonMonoxideSensorAccessory';
+import { TemperatureHumidityAccessory } from './accessories/TemperatureHumidityAccessory';
 import { detectCapabilities, DeviceCapability } from './deviceCapabilities';
 
 export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
@@ -13,7 +14,7 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
   public readonly Characteristic: typeof Characteristic = this.api.hap.Characteristic;
   public readonly accessories: PlatformAccessory[] = [];
   private xsenseApi?: XsenseApi;
-  private readonly accessoryHandlers = new Map<string, SmokeAndCOSensorAccessory | SmokeSensorAccessory | CarbonMonoxideSensorAccessory>();
+  private readonly accessoryHandlers = new Map<string, SmokeAndCOSensorAccessory | SmokeSensorAccessory | CarbonMonoxideSensorAccessory | TemperatureHumidityAccessory>();
   private pollingInterval?: NodeJS.Timeout;
 
   constructor(
@@ -71,7 +72,11 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
         const createHandler = (acc: PlatformAccessory<DeviceInfo>) => {
           const hasSmoke = capabilities.includes(DeviceCapability.Smoke);
           const hasCo = capabilities.includes(DeviceCapability.CarbonMonoxide);
-          if (hasSmoke && hasCo) {
+          const hasTemp = capabilities.includes(DeviceCapability.Temperature);
+          const hasHumidity = capabilities.includes(DeviceCapability.Humidity);
+          if (hasTemp || hasHumidity) {
+            return new TemperatureHumidityAccessory(this, acc as PlatformAccessory<DeviceInfo>);
+          } else if (hasSmoke && hasCo) {
             return new SmokeAndCOSensorAccessory(this, acc as PlatformAccessory<DeviceInfo>);
           } else if (hasSmoke) {
             return new SmokeSensorAccessory(this, acc as PlatformAccessory<DeviceInfo>);
@@ -149,15 +154,25 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
     this.log.debug(`Received real-time update on ${topic}:`, JSON.stringify(payload));
 
     if (topic.includes('shadow/update')) {
-      // Shadow updates contain state for multiple devices attached to a base station
-      const devices = payload.state?.reported?.devices;
+      const reported = payload.state?.reported;
+      const devices = reported?.devices;
       if (devices && Array.isArray(devices)) {
+        // Hub-connected sensors: shadow carries an array of child device states
         for (const deviceState of devices) {
           if (deviceState.deviceId) {
             const uuid = this.api.hap.uuid.generate(deviceState.deviceId);
             const handler = this.accessoryHandlers.get(uuid);
             handler?.updateFromShadow(deviceState);
           }
+        }
+      } else if (reported) {
+        // Standalone sensor: the shadow thing IS the device; extract stationSn from topic
+        // Topic format: $aws/things/{stationSn}/shadow/name/{shadowName}/update
+        const stationSn = topic.split('/')[2];
+        if (stationSn) {
+          const uuid = this.api.hap.uuid.generate(stationSn);
+          const handler = this.accessoryHandlers.get(uuid);
+          handler?.updateFromShadow(reported);
         }
       }
     } else if (topic.includes('@xsense/events')) {
