@@ -26,6 +26,12 @@
         "default": 15,
         "minimum": 5,
         "description": "How often to poll for device status updates (in minutes)."
+      },
+      "debugMode": {
+        "title": "Enable Debug Logging",
+        "type": "boolean",
+        "default": false,
+        "description": "When enabled, detailed diagnostic information (device models, API payloads, MQTT messages) is written to the Homebridge log at INFO level. Enable this when troubleshooting device discovery issues, then share the full log from startup."
       }
     },
     "required": ["username", "password"]

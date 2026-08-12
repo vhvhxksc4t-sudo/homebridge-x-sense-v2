@@ -40,7 +40,7 @@ export class CarbonMonoxideSensorAccessory {
   }
 
   public updateFromDeviceInfo(device: DeviceInfo): void {
-    this.platform.log.debug(`Updating ${this.accessory.displayName} from initial info:`, device.status);
+    this.platform.logDebug(`[${this.accessory.displayName}] Initial status:`, JSON.stringify(device.status));
     const status: any = device.status as any;
     const battery = status.battery ?? status.batteryLevel ??
       status.battery_level ??
@@ -50,7 +50,7 @@ export class CarbonMonoxideSensorAccessory {
   }
 
   public updateFromShadow(shadow: any): void {
-    this.platform.log.debug(`Updating ${this.accessory.displayName} from shadow:`, shadow);
+    this.platform.logDebug(`[${this.accessory.displayName}] Shadow payload:`, JSON.stringify(shadow));
     const battery = shadow.battery ?? shadow.batteryLevel ?? shadow.battery_level ??
       shadow.batteryPercentage ?? shadow.battery_percentage;
     if (battery !== undefined) {
@@ -59,7 +59,7 @@ export class CarbonMonoxideSensorAccessory {
   }
 
   public updateFromEvent(event: any): void {
-    this.platform.log.debug(`Updating ${this.accessory.displayName} from event:`, event);
+    this.platform.logDebug(`[${this.accessory.displayName}] Event payload:`, JSON.stringify(event));
 
     if (event.type === 1 && event.alarmStatus !== undefined) {
       const alarmStatus = event.alarmStatus;

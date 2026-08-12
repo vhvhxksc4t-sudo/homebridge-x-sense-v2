@@ -1,7 +1,7 @@
 {
   "displayName": "Homebridge X-Sense",
   "name": "homebridge-x-sense-v2",
-  "version": "0.26.3",
+  "version": "0.26.4",
   "description": "X-Sense Homebridge Plugin",
   "homepage": "https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2#readme",
   "main": "dist/index.js",

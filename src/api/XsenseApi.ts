@@ -27,6 +27,14 @@ export class XsenseApi extends EventEmitter {
   private lastKnownDevices: DeviceInfo[] = [];
   
 
+  private logDebug(message: string, ...args: any[]): void {
+    if (this.debugMode) {
+      this.log.info(message, ...args);
+    } else {
+      this.log.debug(message, ...args);
+    }
+  }
+
   private decodeSecret(encoded: string): Buffer {
     const value = Buffer.from(encoded, 'base64');
     return value.subarray(4, value.length - 1);
@@ -122,6 +130,7 @@ export class XsenseApi extends EventEmitter {
     private readonly email: string,
     private readonly password: string,
     log: Logger,
+    private readonly debugMode: boolean = false,
   ) {
     super();
     this.log = log;
@@ -239,10 +248,12 @@ export class XsenseApi extends EventEmitter {
     const HUB_PREFIXES = ['SBS'];
 
     const houses = await this.apiCall<any[]>('102007', { utctimestamp: '0' });
+    this.logDebug('House list from API:', JSON.stringify(houses));
     const devices: DeviceInfo[] = [];
 
     for (const house of houses) {
       const stationData = await this.apiCall<any>('103007', { houseId: house.houseId, utctimestamp: '0' });
+      this.logDebug(`Station data for house ${house.houseId}:`, JSON.stringify(stationData));
       for (const station of stationData.stations ?? []) {
         const stationModel: string = (station.deviceModel ?? station.deviceType ?? station.category ?? '') as string;
         const isHub = HUB_PREFIXES.some(p => stationModel.startsWith(p));
@@ -382,7 +393,7 @@ export class XsenseApi extends EventEmitter {
       });
 
       this.mqttClient.on('message', (topic, payload) => {
-        this.log.debug(`MQTT message received on topic ${topic}:`, payload.toString());
+        this.logDebug(`MQTT message on ${topic}:`, payload.toString());
         try {
           const message = JSON.parse(payload.toString());
           this.emit('message', topic, message);

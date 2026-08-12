@@ -40,6 +40,7 @@ You can configure this plugin via the Homebridge UI. The available options are:
 | **Email**         | The email address for your X-Sense account.                                                             | Yes      |         |
 | **Password**      | The password for your X-Sense account.                                                                  | Yes      |         |
 | **Polling Interval** | The interval in minutes for how often to poll the API for device status as a fallback to real-time updates. | No       | `15`    |
+| **Enable Debug Logging** | When enabled, detailed diagnostic information (device models, raw API payloads, MQTT messages, shadow updates) is written to the Homebridge log at INFO level. Enable this when troubleshooting device discovery issues and share the full log from startup. Turn it off again afterward — it is chatty. | No | `false` |
 
 ### Example `config.json`
 

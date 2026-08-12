@@ -13,6 +13,7 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
   public readonly Service: typeof Service = this.api.hap.Service;
   public readonly Characteristic: typeof Characteristic = this.api.hap.Characteristic;
   public readonly accessories: PlatformAccessory[] = [];
+  public readonly debugMode: boolean = !!this.config.debugMode;
   private xsenseApi?: XsenseApi;
   private readonly accessoryHandlers = new Map<string, SmokeAndCOSensorAccessory | SmokeSensorAccessory | CarbonMonoxideSensorAccessory | TemperatureHumidityAccessory>();
   private pollingInterval?: NodeJS.Timeout;
@@ -38,6 +39,14 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
     });
   }
 
+  public logDebug(message: string, ...args: any[]): void {
+    if (this.debugMode) {
+      this.log.info(message, ...args);
+    } else {
+      this.log.debug(message, ...args);
+    }
+  }
+
   configureAccessory(accessory: PlatformAccessory) {
     this.log.info('Loading accessory from cache:', accessory.displayName);
     this.accessories.push(accessory);
@@ -49,7 +58,7 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
       return;
     }
 
-    this.xsenseApi = new XsenseApi(this.config.username, this.config.password, this.log);
+    this.xsenseApi = new XsenseApi(this.config.username, this.config.password, this.log, this.debugMode);
 
     try {
       await this.xsenseApi.login();
@@ -87,13 +96,13 @@ export class XSenseHomebridgePlatform implements DynamicPlatformPlugin {
         };
 
         if (existingAccessory) {
-          this.log.info('Restoring existing accessory from cache:', device.device_name);
+          this.log.info(`Restoring existing accessory from cache: ${device.device_name} (${device.device_model})`);
           existingAccessory.context = device;
           this.api.updatePlatformAccessories([existingAccessory]);
           const handler = createHandler(existingAccessory as PlatformAccessory<DeviceInfo>);
           this.accessoryHandlers.set(uuid, handler);
         } else {
-          this.log.info('Registering new accessory:', device.device_name);
+          this.log.info(`Registering new accessory: ${device.device_name} (${device.device_model})`);
           const accessory = new this.api.platformAccessory<DeviceInfo>(device.device_name, uuid);
           accessory.context = device;
           const handler = createHandler(accessory);

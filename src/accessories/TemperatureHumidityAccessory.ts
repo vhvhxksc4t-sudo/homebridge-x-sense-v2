@@ -47,7 +47,7 @@ export class TemperatureHumidityAccessory {
   }
 
   public updateFromDeviceInfo(device: DeviceInfo): void {
-    this.platform.log.debug(`Updating ${this.accessory.displayName} from initial info:`, device.status);
+    this.platform.logDebug(`[${this.accessory.displayName}] Initial status:`, JSON.stringify(device.status));
     const s: any = device.status as any;
     this.updateReadings(
       s.temperature ?? s.temp,
@@ -57,7 +57,7 @@ export class TemperatureHumidityAccessory {
   }
 
   public updateFromShadow(shadow: any): void {
-    this.platform.log.debug(`Updating ${this.accessory.displayName} from shadow:`, shadow);
+    this.platform.logDebug(`[${this.accessory.displayName}] Shadow payload:`, JSON.stringify(shadow));
     this.updateReadings(
       shadow.temperature ?? shadow.temp,
       shadow.humidity ?? shadow.hum,

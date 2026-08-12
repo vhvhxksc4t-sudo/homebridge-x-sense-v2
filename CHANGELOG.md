@@ -1,3 +1,12 @@
+## [0.26.4](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.3...v0.26.4) (2026-08-12)
+
+### Features
+
+* **debugMode:** add plugin-level debug logging toggle. When enabled in the plugin settings UI, detailed diagnostic output (raw API payloads, device model strings, MQTT messages, shadow updates) is written at INFO level — no Homebridge global debug mode or command-line flags required.
+* **registration logs:** device model string is now always included in the startup log when registering or restoring accessories, e.g. `Restoring existing accessory from cache: Family Room (XP0A-MR)`.
+
+---
+
 ## [0.26.3](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.2...v0.26.3) (2026-08-06)
 
 ### Features
