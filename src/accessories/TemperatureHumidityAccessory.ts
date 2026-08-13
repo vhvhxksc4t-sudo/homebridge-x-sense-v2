@@ -50,18 +50,21 @@ export class TemperatureHumidityAccessory {
     this.platform.logDebug(`[${this.accessory.displayName}] Initial status:`, JSON.stringify(device.status));
     const s: any = device.status as any;
     this.updateReadings(
-      s.temperature ?? s.temp,
-      s.humidity ?? s.hum,
-      s.battery ?? s.batteryLevel ?? s.battery_level ?? s.batteryPercentage ?? s.battery_percentage,
+      s.temperature ?? s.temp ?? s.b,
+      s.humidity ?? s.hum ?? s.c,
+      (device as any).batInfo ?? s.battery ?? s.batInfo ?? s.batteryLevel ?? s.battery_level ?? s.batteryPercentage ?? s.battery_percentage,
     );
   }
 
   public updateFromShadow(shadow: any): void {
     this.platform.logDebug(`[${this.accessory.displayName}] Shadow payload:`, JSON.stringify(shadow));
+    // X-Sense encodes temp/humidity as single-letter keys (b, c) inside a nested `status` object.
+    // Fall back to the root shadow object if status is absent (flat format).
+    const s: any = shadow.status ?? shadow;
     this.updateReadings(
-      shadow.temperature ?? shadow.temp,
-      shadow.humidity ?? shadow.hum,
-      shadow.battery ?? shadow.batteryLevel ?? shadow.battery_level ?? shadow.batteryPercentage ?? shadow.battery_percentage,
+      s.temperature ?? s.temp ?? s.b,
+      s.humidity ?? s.hum ?? s.c,
+      shadow.batInfo ?? shadow.battery ?? shadow.batteryLevel ?? shadow.battery_level ?? shadow.batteryPercentage ?? shadow.battery_percentage,
     );
   }
 

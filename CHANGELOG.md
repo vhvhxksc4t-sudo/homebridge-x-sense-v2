@@ -1,3 +1,11 @@
+## [0.26.5](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.4...v0.26.5) (2026-08-13)
+
+### Bug Fixes
+
+* **STH51:** Temperature and humidity readings were stuck at 0°C / 0% even though the Humistat appeared correctly in HomeKit. X-Sense encodes temperature and humidity using compact single-letter field names (`b` and `c` respectively) inside a nested `status` object in the device shadow — the plugin was only checking for human-readable field names and silently ignoring the actual data. This release adds support for both the single-letter format and the named format, so readings will update correctly from the device's MQTT shadow payload.
+
+---
+
 ## [0.26.4](https://github.com/vhvhxksc4t-sudo/homebridge-x-sense-v2/compare/v0.26.3...v0.26.4) (2026-08-12)
 
 ### Features
