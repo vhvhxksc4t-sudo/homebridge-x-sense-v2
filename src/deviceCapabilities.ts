@@ -3,6 +3,7 @@ export enum DeviceCapability {
   CarbonMonoxide = 'co',
   Temperature = 'temperature',
   Humidity = 'humidity',
+  WaterLeak = 'water_leak',
 }
 
 const MODEL_CAPABILITIES: Record<string, DeviceCapability[]> = {
@@ -36,6 +37,9 @@ const MODEL_CAPABILITIES: Record<string, DeviceCapability[]> = {
 
   // Temperature + humidity sensors
   'STH51': [DeviceCapability.Temperature, DeviceCapability.Humidity],
+
+  // Water leak detectors
+  'SWS0A': [DeviceCapability.WaterLeak],
 
   // Smoke-only detectors
   'SD11-MR':  [DeviceCapability.Smoke],

@@ -1,8 +1,10 @@
 export interface DeviceInfo {
+  house_id?: string;
   station_sn: string;
   station_name: string;
   device_id: string;
   device_name: string;
+  device_sn?: string;
   type_id: number;
   device_model: string;
   /**
