@@ -265,9 +265,11 @@ export class XsenseApi extends EventEmitter {
           // Hub with connected sensors — register each child sensor
           for (const d of childDevices) {
             devices.push({
+              house_id: house.houseId,
               station_sn: station.stationSn,
               station_name: station.stationName,
               device_id: d.deviceId,
+              device_sn: d.deviceSn,
               device_name: d.deviceName,
               type_id: d.deviceType,
               device_model: d.deviceModel ?? d.deviceType,
@@ -281,6 +283,7 @@ export class XsenseApi extends EventEmitter {
           // The station IS the sensor — no child devices distinct from itself.
           this.log.debug(`Registering standalone sensor station: ${station.stationName} (${stationModel})`);
           devices.push({
+            house_id: house.houseId,
             station_sn: station.stationSn,
             station_name: station.stationName,
             device_id: station.stationSn,
@@ -304,6 +307,22 @@ export class XsenseApi extends EventEmitter {
   public async getIotCredential(): Promise<IotCredentials> {
     this.log.debug('Fetching IoT credentials...');
     const raw = await this.apiCall<any>('101003', { userName: this.email });
+    this.log.info(
+      '[MQTT DEBUG] IoT policy present:',
+      raw.iotPolicy !== undefined && raw.iotPolicy !== null,
+    );
+    
+    this.log.info(
+      '[MQTT DEBUG] IoT policy type:',
+      typeof raw.iotPolicy,
+    );
+    
+    this.log.info(
+      '[MQTT DEBUG] IoT policy length:',
+      typeof raw.iotPolicy === 'string'
+        ? raw.iotPolicy.length
+        : 'N/A',
+    );
     this.log.debug('Successfully fetched IoT credentials.');
 
     const creds: IotCredentials = {
@@ -378,17 +397,60 @@ export class XsenseApi extends EventEmitter {
         this.log.info('MQTT client connected.');
 
         uniqueStationSns.forEach(stationSn => {
-          const houseId = stationSn.split('_')[0];
-          const eventTopic = `@xsense/events/1/${houseId}/${stationSn}`;
-          const shadowTopic = `$aws/things/${stationSn}/shadow/name/+/update`;
 
-          this.mqttClient?.subscribe([eventTopic, shadowTopic], (err) => {
-            if (!err) {
-              this.log.debug(`Subscribed to ${eventTopic} and ${shadowTopic}`);
-            } else {
-              this.log.error(`Failed to subscribe for station ${stationSn}:`, err);
-            }
-          });
+          const stationDevice = this.lastKnownDevices.find(
+            d => d.station_sn === stationSn,
+          );
+      
+          const houseId = stationDevice?.house_id;
+        
+          if (!houseId) {
+            this.log.warn(
+              `[MQTT] Missing house ID for station ${stationSn}, skipping subscription.`,
+            );
+            return;
+          }
+
+          const eventTopic =
+            `@xsense/events/1/${houseId}/${stationSn}`;
+
+          const thingName = `SBS50${stationSn}`;
+          
+          const shadowTopics = [
+            `$aws/things/${thingName}/shadow/name/+/update`,
+            `$aws/things/${thingName}/shadow/name/2nd_waterup/update`,
+          ];
+
+          this.mqttClient?.subscribe(
+            [eventTopic, ...shadowTopics],
+            (err, granted) => {
+              if (err) {
+                this.log.error(
+                  `Failed to subscribe for station ${stationSn}:`,
+                  err,
+                );
+                return;
+              }
+          
+              this.log.info(
+                `[MQTT] Station: ${stationSn}`,
+              );
+          
+              this.log.info(
+                `[MQTT] Requested event topic: ${eventTopic}`,
+              );
+          
+              this.log.info(
+                //`[MQTT] Requested shadow topic: ${shadowTopic}`,
+                `[MQTT] Requested shadow topics: ${JSON.stringify(shadowTopics)}`,
+              );
+          
+              this.log.info(
+                `[MQTT] Subscription results: ${JSON.stringify(granted)}`,
+              );
+            },
+          );
+
         });
       });
 
